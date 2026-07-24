@@ -1,11 +1,13 @@
-const { todos } = require("../store")
+const { readStore, updateStore } = require("../store")
 
-const todoList = () => {
-    return todos;
+const todoList = async () => {
+    let todos = await readStore("todo");
+
+    return todos || []
 }
 
-const createTodo = (params) => {
-    const todos = todoList();
+const createTodo = async (params) => {
+    const todos = await todoList();
     let id = 0;
 
     if (todos.length) {
@@ -23,11 +25,12 @@ const createTodo = (params) => {
 
     todos.push(payload);
 
+    updateStore('todo', todos);
     return payload;
 }
 
-const updateTodo = (id, params) => {
-    const todos = todoList();
+const updateTodo = async (id, params) => {
+    const todos = await todoList();
     let index = todos.findIndex(todo => todo.id === id)
 
     if (index === -1) return false
@@ -40,11 +43,12 @@ const updateTodo = (id, params) => {
 
     todos[index] = payload;
 
+    updateStore('todo', todos);
     return payload
 }
 
-const patchTodo = (id, params) => {
-    const todos = todoList();
+const patchTodo = async (id, params) => {
+    const todos = await todoList();
     let todo = todos.find(todo => todo.id === id)
 
     if (!todo) return false
@@ -53,17 +57,19 @@ const patchTodo = (id, params) => {
         todo[key] = value
     }
 
+    updateStore('todo', todos);
     return todo
 }
 
-const deleteTodo = (id) => {
-    const todos = todoList();
+const deleteTodo = async (id) => {
+    let todos = await todoList();
     let todo = todos.find(i => i.id === id);
 
     if (!todo) return false
 
     todos = todos.filter(i => i.id !== todo.id);
 
+    updateStore('todo', todos);
     return true
 }
 

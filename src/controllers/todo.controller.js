@@ -1,25 +1,24 @@
 const todoService = require("../services/todo.service");
-let { todos } = require("../store")
 
-const todoList = (req, res) => {
-    res.json(todos)
+const todoList = async (req, res) => {
+    res.json(await todoService.todoList())
 }
 
-const createTodo = (req, res) => {
+const createTodo = async (req, res) => {
     const body = req.body;
 
-    let todo = todoService.createTodo(body);
+    let todo = await todoService.createTodo(body);
 
     res.json({
         message: 'Todo added successfully!', todo
     })
 }
 
-const updateTodo = (req, res) => {
+const updateTodo = async (req, res) => {
     const body = req.body;
     const id = +req.params.id;
 
-    let todo = todoService.updateTodo(id, body)
+    let todo = await todoService.updateTodo(id, body)
 
     if (!todo) return res.status(404).json({ message: 'Id Not Found' })
 
@@ -28,11 +27,11 @@ const updateTodo = (req, res) => {
     })
 }
 
-const updateTodoPart = (req, res) => {
+const updateTodoPart = async (req, res) => {
     const body = req.body;
     const id = +req.params.id;
 
-    let todo = todoService.patchTodo(id, body)
+    let todo = await todoService.patchTodo(id, body)
 
     if (!todo) return res.status(404).json({ message: 'Id is not found' })
 
@@ -41,15 +40,19 @@ const updateTodoPart = (req, res) => {
     })
 }
 
-const deleteTodo = (req, res) => {
+const deleteTodo = async (req, res) => {
     const id = +req.params.id;
 
-    let todo = todoService.deleteTodo(id);
-    
+    if (typeof id != "number") {
+        return res.status(401).json({ error: 'Id is not valid' })
+    }
+
+    let todo = await todoService.deleteTodo(id);
+
     if (!todo) return res.status(404).json({ message: 'Id is not found' })
 
     res.json({
-        message: 'Todo deleted successfully!', todos
+        message: 'Todo deleted successfully!', todo
     })
 }
 

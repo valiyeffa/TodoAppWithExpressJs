@@ -1,5 +1,6 @@
 const express = require('express');
 const todoRouter = require('./routes/todo.router');
+const { checkStore } = require('./store');
 const app = express();
 
 app.use(express.json());
