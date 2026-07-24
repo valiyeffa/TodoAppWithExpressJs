@@ -2,11 +2,16 @@ const express = require('express');
 const todoRouter = require('./routes/todo.router');
 const { checkStore } = require('./store');
 const app = express();
+const dotenv = require('dotenv')
+const path = require('path')
+
+const envPath = path.join(__dirname, "../.env")
+dotenv.config({ path: envPath });
 
 app.use(express.json());
 
 app.get('/', (req, res) => {
-    res.send('HELLOOO')
+    res.send('HELLOO TODO')
 })
 
 app.use('/todo', todoRouter)
@@ -17,6 +22,8 @@ app.use((req, res) => {
     })
 })
 
-app.listen(3002, () => {
-    console.log('successfuly');
+const port = process.env.PORT;
+
+app.listen(port, () => {
+    console.log(`http://localhost:${port}`);
 })
